@@ -1,0 +1,11 @@
+# dependencies (re-installed with npm install)
+node_modules/
+
+# secrets: never on GitHub
+.env
+
+# build output (React, later)
+dist/
+
+# system files
+.DS_Store

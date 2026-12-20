@@ -3,6 +3,8 @@ const dotenv = require('dotenv');
 const cors = require('cors');
 const mongoose = require('mongoose');
 const connectDB = require('./config/db');
+// my auth routes (register, login, me)
+const authRoutes = require('./routes/authRoutes');
 
 // read the .env file first
 dotenv.config();
@@ -42,6 +44,9 @@ app.get('/api/health', (req, res) => {
     uptimeSeconds: Math.floor(process.uptime())
   });
 });
+
+// every route of authRoutes starts with /api/auth
+app.use('/api/auth', authRoutes);
 
 // connect to the database first, then start the server
 (async () => {

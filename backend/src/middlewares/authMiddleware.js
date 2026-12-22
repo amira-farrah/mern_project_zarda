@@ -1,5 +1,5 @@
 // authMiddleware.js: the middlewares that run before the controllers
-// protect = who are you (the token), authorize = are you allowed (the role)
+// protect = who are you (the token), authorize = are you allowed (the role), notSuspended = are you suspended
 const jwt = require('jsonwebtoken'); // to check the token
 const Member = require('../models/memberModel'); // to find the member in the database
 const protect = async (req, res, next) => { // a middleware has req, res and next
@@ -11,6 +11,12 @@ const protect = async (req, res, next) => { // a middleware has req, res and nex
       req.user = await Member.findById(decoded.id).select('-password'); // from the db, so a role change counts right away
       if (!req.user) { // member deleted but the token still exists
         return res.status(401).json({ message: 'Not authorized, member not found' });
+      }
+      if (req.user.isSuspended && req.user.suspendedUntil < new Date()) { // the end date is passed, so the suspension ends by itself
+        await Member.findByIdAndUpdate(req.user._id, { isSuspended: false, suspendedUntil: null, suspensionReason: null }); // save the end in the db
+        req.user.isSuspended = false; // and also in req.user for this request
+        req.user.suspendedUntil = null;
+        req.user.suspensionReason = null;
       }
       return next(); // all ok, go to the next function
     } catch (err) { // wrong signature or token expired
@@ -28,4 +34,11 @@ const authorize = (...roles) => { // ...roles puts all the roles I give in one a
     next(); // my role is in the list, go to the controller
   };
 };
-module.exports = { protect, authorize }; // export both for the routes
+// why notSuspended: a suspended member can still read, but I put this on every route that creates or changes something
+const notSuspended = (req, res, next) => {
+  if (req.user.isSuspended) { // protect already ended the old suspensions, so this one is still active
+    return res.status(403).json({ message: 'Your account is suspended until ' + req.user.suspendedUntil.toDateString() + ', reason: ' + req.user.suspensionReason });
+  }
+  next(); // not suspended, go on
+};
+module.exports = { protect, authorize, notSuspended }; // export the 3 for the routes

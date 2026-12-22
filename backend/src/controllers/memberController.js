@@ -1,12 +1,14 @@
 // memberController.js: what the admins and the super admin do on the members
 // why a new file: authController is only for register, login and me, here it is the management of the club
-const bcrypt = require('bcryptjs'); // to check the password before the transfer
-const Member = require('../models/memberModel'); // the members collection
-const { isHigher } = require('../utils/roleHelper'); // my helper to compare 2 roles
+const bcrypt = require("bcryptjs"); // to check the password before the transfer
+const Member = require("../models/memberModel"); // the members collection
+const { isHigher } = require("../utils/roleHelper"); // my helper to compare 2 roles
 // GET /api/members (ADMIN and SUPER_ADMIN): the list of all the members
 const getMembers = async (req, res) => {
   try {
-    const members = await Member.find().select('-password').sort({ createdAt: 1 }); // all, no password, oldest first
+    const members = await Member.find()
+      .select("-password")
+      .sort({ createdAt: 1 }); // all, no password, oldest first
     res.status(200).json(members); // 200 = ok, send the list
   } catch (err) {
     res.status(500).json({ message: err.message }); // problem with the server or the db
@@ -15,12 +17,19 @@ const getMembers = async (req, res) => {
 // GET /api/members/:id (ADMIN and SUPER_ADMIN): one member with his role history
 const getMemberById = async (req, res) => {
   try {
-    const member = await Member.findById(req.params.id).select('-password') // the id comes from the url
-      .populate('roleHistory.changedBy', 'name email'); // populate: shows the name and email of who did each change
-    if (!member) return res.status(404).json({ message: 'Member not found' }); // valid id but nobody has it
+    const member = await Member.findById(req.params.id)
+      .select("-password") // the id comes from the url
+      .populate("roleHistory.changedBy", "name email"); // populate: shows the name and email of who did each change
+    if (!member) {
+      // valid id but nobody has it
+      return res.status(404).json({ message: "Member not found" });
+    }
     res.status(200).json(member);
   } catch (err) {
-    if (err.name === 'CastError') return res.status(400).json({ message: 'Invalid member id' }); // id not valid for mongo
+    if (err.name === "CastError") {
+      // the id in the url is not valid for mongo
+      return res.status(400).json({ message: "Invalid member id" });
+    }
     res.status(500).json({ message: err.message });
   }
 };
@@ -28,25 +37,56 @@ const getMemberById = async (req, res) => {
 const changeRole = async (req, res) => {
   try {
     const { role } = req.body; // the new role sent in the body
-    if (role !== 'MEMBER' && role !== 'ADMIN') { // SUPER_ADMIN is given only by the transfer, not here
-      return res.status(400).json({ message: 'Role must be MEMBER or ADMIN' });
+    if (role !== "MEMBER" && role !== "ADMIN") {
+      // SUPER_ADMIN is given only by the transfer, not here
+      return res.status(400).json({ message: "Role must be MEMBER or ADMIN" });
     }
     const member = await Member.findById(req.params.id); // the member we want to change
-    if (!member) return res.status(404).json({ message: 'Member not found' });
-    if (member._id.equals(req.user._id)) { // equals() because _id is an ObjectId, not a string
-      return res.status(403).json({ message: 'You cannot change your own role' }); // nobody changes his own role
+    if (!member) {
+      return res.status(404).json({ message: "Member not found" });
     }
-    if (!isHigher(req.user.role, member.role)) { // the other member must be lower than me
-      return res.status(403).json({ message: 'You cannot change the role of someone at your level or above' });
+    if (member._id.equals(req.user._id)) {
+      // equals() because _id is an ObjectId, not a string
+      return res
+        .status(403)
+        .json({ message: "You cannot change your own role" }); // nobody changes his own role
     }
-    if (member.role === role) return res.status(400).json({ message: 'Member already has the role ' + role }); // nothing to change
-    member.roleHistory.push({ oldRole: member.role, newRole: role, changedBy: req.user._id }); // keep a trace of the change
+    if (!isHigher(req.user.role, member.role)) {
+      // the other member must be lower than me
+      return res
+        .status(403)
+        .json({
+          message:
+            "You cannot change the role of someone at your level or above",
+        });
+    }
+    if (member.role === role) {
+      // nothing to change
+      return res
+        .status(400)
+        .json({ message: "Member already has the role " + role });
+    }
+    member.roleHistory.push({
+      oldRole: member.role,
+      newRole: role,
+      changedBy: req.user._id,
+    }); // keep a trace of the change
     member.role = role; // the new role
     await member.save(); // save() also checks the rules of the model (enum)
-    res.status(200).json({ message: member.name + ' is now ' + role, // answer without the password
-      member: { _id: member._id, name: member.name, email: member.email, role: member.role, roleHistory: member.roleHistory } });
+    res.status(200).json({
+      message: member.name + " is now " + role, // answer without the password
+      member: {
+        _id: member._id,
+        name: member.name,
+        email: member.email,
+        role: member.role,
+        roleHistory: member.roleHistory,
+      },
+    });
   } catch (err) {
-    if (err.name === 'CastError') return res.status(400).json({ message: 'Invalid member id' });
+    if (err.name === "CastError") {
+      return res.status(400).json({ message: "Invalid member id" });
+    }
     res.status(500).json({ message: err.message });
   }
 };
@@ -54,25 +94,156 @@ const changeRole = async (req, res) => {
 const transferSuperAdmin = async (req, res) => {
   try {
     const { password } = req.body; // the super admin types his password again to confirm
-    if (!password) return res.status(400).json({ message: 'Password is required to transfer the role' });
+    if (!password) {
+      return res
+        .status(400)
+        .json({ message: "Password is required to transfer the role" });
+    }
     const me = await Member.findById(req.user._id); // load me again, because req.user has no password (protect removed it)
     const isMatch = await bcrypt.compare(password, me.password); // compare with the hash, like in login
-    if (!isMatch) return res.status(401).json({ message: 'Wrong password' }); // not really me
+    if (!isMatch) {
+      // not really me
+      return res.status(401).json({ message: "Wrong password" });
+    }
     const newSuper = await Member.findById(req.params.id); // the one who gets the role
-    if (!newSuper) return res.status(404).json({ message: 'Member not found' });
-    if (newSuper._id.equals(me._id)) return res.status(400).json({ message: 'You are already the super admin' });
-    if (newSuper.role !== 'ADMIN') return res.status(400).json({ message: 'The new super admin must be an ADMIN' }); // only to an admin
-    if (newSuper.isSuspended) return res.status(400).json({ message: 'This admin is suspended' }); // not to a suspended one
-    newSuper.roleHistory.push({ oldRole: 'ADMIN', newRole: 'SUPER_ADMIN', changedBy: me._id }); // trace in his history
-    newSuper.role = 'SUPER_ADMIN';
+    if (!newSuper) {
+      return res.status(404).json({ message: "Member not found" });
+    }
+    if (newSuper._id.equals(me._id)) {
+      return res
+        .status(400)
+        .json({ message: "You are already the super admin" });
+    }
+    if (newSuper.role !== "ADMIN") {
+      // only to an admin
+      return res
+        .status(400)
+        .json({ message: "The new super admin must be an ADMIN" });
+    }
+    if (newSuper.isSuspended) {
+      // not to a suspended one
+      return res.status(400).json({ message: "This admin is suspended" });
+    }
+    newSuper.roleHistory.push({
+      oldRole: "ADMIN",
+      newRole: "SUPER_ADMIN",
+      changedBy: me._id,
+    }); // trace in his history
+    newSuper.role = "SUPER_ADMIN";
     await newSuper.save(); // 2 saves (no transaction, not in the course): first the new one goes up
-    me.roleHistory.push({ oldRole: 'SUPER_ADMIN', newRole: 'ADMIN', changedBy: me._id }); // trace in my history
-    me.role = 'ADMIN';
+    me.roleHistory.push({
+      oldRole: "SUPER_ADMIN",
+      newRole: "ADMIN",
+      changedBy: me._id,
+    }); // trace in my history
+    me.role = "ADMIN";
     await me.save(); // then I go down, so there is never 0 super admin
-    res.status(200).json({ message: newSuper.name + ' is now the super admin, you are now ADMIN' });
+    res
+      .status(200)
+      .json({
+        message: newSuper.name + " is now the super admin, you are now ADMIN",
+      });
   } catch (err) {
-    if (err.name === 'CastError') return res.status(400).json({ message: 'Invalid member id' });
+    if (err.name === "CastError") {
+      return res.status(400).json({ message: "Invalid member id" });
+    }
     res.status(500).json({ message: err.message });
   }
 };
-module.exports = { getMembers, getMemberById, changeRole, transferSuperAdmin }; // the 4 functions for the routes
+// PUT /api/members/:id/suspend (ADMIN and SUPER_ADMIN): suspend a member for some days, with a reason
+const suspendMember = async (req, res) => {
+  try {
+    const { days, reason } = req.body; // how many days and why
+    if (days === undefined || !reason) {
+      // days not sent at all (not !days, because 0 must go to the next check)
+      return res.status(400).json({ message: "Days and reason are required" });
+    }
+    if (!Number.isInteger(days) || days < 1) {
+      // ex: 0, -2 or 1.5 are refused
+      return res
+        .status(400)
+        .json({ message: "Days must be a whole number of at least 1" });
+    }
+    const member = await Member.findById(req.params.id); // the member to suspend
+    if (!member) {
+      return res.status(404).json({ message: "Member not found" });
+    }
+    if (member._id.equals(req.user._id)) {
+      return res.status(403).json({ message: "You cannot suspend yourself" });
+    }
+    if (!isHigher(req.user.role, member.role)) {
+      // admin: only members, super admin: members and admins
+      return res
+        .status(403)
+        .json({ message: "You cannot suspend someone at your level or above" });
+    }
+    if (member.isSuspended && member.suspendedUntil > new Date()) {
+      // still an active suspension
+      return res.status(400).json({ message: "Member is already suspended" });
+    }
+    member.isSuspended = true;
+    member.suspendedUntil = new Date(Date.now() + days * 24 * 60 * 60 * 1000); // now + the days in milliseconds
+    member.suspensionReason = reason;
+    await member.save();
+    res.status(200).json({
+      message:
+        member.name +
+        " is suspended until " +
+        member.suspendedUntil.toDateString(), // answer without the password
+      member: {
+        _id: member._id,
+        name: member.name,
+        role: member.role,
+        isSuspended: member.isSuspended,
+        suspendedUntil: member.suspendedUntil,
+        suspensionReason: member.suspensionReason,
+      },
+    });
+  } catch (err) {
+    if (err.name === "CastError") {
+      return res.status(400).json({ message: "Invalid member id" });
+    }
+    res.status(500).json({ message: err.message });
+  }
+};
+// PUT /api/members/:id/unsuspend (ADMIN and SUPER_ADMIN): end a suspension before its date
+const unsuspendMember = async (req, res) => {
+  try {
+    const member = await Member.findById(req.params.id); // the suspended member
+    if (!member) {
+      return res.status(404).json({ message: "Member not found" });
+    }
+    if (!isHigher(req.user.role, member.role)) {
+      // same rule as for the suspension
+      return res
+        .status(403)
+        .json({
+          message: "You cannot unsuspend someone at your level or above",
+        });
+    }
+    if (!member.isSuspended) {
+      // nothing to do
+      return res.status(400).json({ message: "Member is not suspended" });
+    }
+    member.isSuspended = false; // back to normal
+    member.suspendedUntil = null;
+    member.suspensionReason = null;
+    await member.save();
+    res
+      .status(200)
+      .json({ message: member.name + " is not suspended anymore" });
+  } catch (err) {
+    if (err.name === "CastError") {
+      return res.status(400).json({ message: "Invalid member id" });
+    }
+    res.status(500).json({ message: err.message });
+  }
+};
+module.exports = {
+  getMembers,
+  getMemberById,
+  changeRole,
+  transferSuperAdmin,
+  suspendMember,
+  unsuspendMember,
+}; // the 6 functions for the routes

@@ -5,7 +5,9 @@
   "main": "src/server.js",
   "scripts": {
     "dev": "nodemon src/server.js",
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "seed": "node src/seed.js",
+    "//": "seed = npm run seed, creates the only super admin once, node and not nodemon because it is not a server"
   },
   "keywords": [],
   "author": "",

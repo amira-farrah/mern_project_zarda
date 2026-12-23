@@ -2,6 +2,9 @@
 // why a new file: authController is only for register, login and me, here it is the management of the club
 const bcrypt = require("bcryptjs"); // to check the password before the transfer
 const Member = require("../models/memberModel"); // the members collection
+const MemberCard = require("../models/memberCardModel"); // to delete the card with the member (1:1)
+const Event = require("../models/eventModel"); // to check the events of a member before deleting him
+const Review = require("../models/reviewModel"); // to check his reviews before deleting him
 const { isHigher } = require("../utils/roleHelper"); // my helper to compare 2 roles
 // GET /api/members (ADMIN and SUPER_ADMIN): the list of all the members
 const getMembers = async (req, res) => {
@@ -241,6 +244,56 @@ const unsuspendMember = async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 };
+// DELETE /api/members/:id (ADMIN and SUPER_ADMIN): delete a member who has no activity in the club
+const deleteMember = async (req, res) => {
+  try {
+    const member = await Member.findById(req.params.id); // the member to delete
+    if (!member) {
+      return res.status(404).json({ message: "Member not found" });
+    }
+    if (member._id.toString() === req.user._id.toString()) {
+      // same id = it is me
+      return res.status(403).json({ message: "You cannot delete yourself" });
+    }
+    if (!isHigher(req.user.role, member.role)) {
+      // same rule as for the suspension
+      return res
+        .status(403)
+        .json({ message: "You cannot delete someone at your level or above" });
+    }
+    const createdEvent = await Event.findOne({ createdBy: member._id }); // integrity guard, like in S3: one event is enough
+    if (createdEvent) {
+      return res
+        .status(400)
+        .json({ message: "Impossible to delete a member who created events" });
+    }
+    const joinedEvent = await Event.findOne({ participants: member._id }); // mongo looks inside the participants array
+    if (joinedEvent) {
+      return res
+        .status(400)
+        .json({ message: "Impossible to delete a member who joined events" });
+    }
+    const review = await Review.findOne({ member: member._id }); // his reviews would stay without a writer
+    if (review) {
+      return res
+        .status(400)
+        .json({ message: "Impossible to delete a member who wrote reviews" });
+    }
+    const card = await MemberCard.findOne({ member: member._id }); // his card (1:1)
+    if (card) {
+      await MemberCard.findByIdAndDelete(card._id); // a card can't exist without its member
+    }
+    await Member.findByIdAndDelete(member._id); // like in the S3 CRUD
+    res
+      .status(200)
+      .json({ message: member.name + " is deleted", id: member._id }); // like deleteArticle, send back the id
+  } catch (err) {
+    if (err.name === "CastError") {
+      return res.status(400).json({ message: "Invalid member id" });
+    }
+    res.status(500).json({ message: err.message });
+  }
+};
 module.exports = {
   getMembers,
   getMemberById,
@@ -248,4 +301,5 @@ module.exports = {
   transferSuperAdmin,
   suspendMember,
   unsuspendMember,
-}; // the 6 functions for the routes
+  deleteMember,
+}; // the 7 functions for the routes

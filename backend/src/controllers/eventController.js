@@ -1,6 +1,8 @@
 // eventController.js: everything about the events of the club
 // why: a member proposes an event, an admin approves it, then members join or leave it (the N:N relation)
 const Event = require('../models/eventModel'); // the events collection
+const Workshop = require('../models/workshopModel'); // to check the workshops before deleting an event
+const Review = require('../models/reviewModel'); // to check the reviews before deleting an event
 // GET /api/events (public): only the approved events, the closest date first
 const getEvents = async (req, res) => {
   try {
@@ -119,6 +121,14 @@ const deleteEvent = async (req, res) => {
     const isAdmin = req.user.role !== 'MEMBER';
     if (!isOwner && !isAdmin) { // same ownership rule as edit
       return res.status(403).json({ message: 'You can only delete your own events' });
+    }
+    const workshop = await Workshop.findOne({ event: event._id }); // integrity guard, like in S3
+    if (workshop) {
+      return res.status(400).json({ message: 'Impossible to delete an event with workshops' });
+    }
+    const review = await Review.findOne({ event: event._id }); // the reviews would stay without their event
+    if (review) {
+      return res.status(400).json({ message: 'Impossible to delete an event with reviews' });
     }
     await Event.findByIdAndDelete(req.params.id); // like in the S3 CRUD
     res.status(200).json({ message: 'Event deleted' });

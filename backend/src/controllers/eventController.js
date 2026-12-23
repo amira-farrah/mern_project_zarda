@@ -76,7 +76,7 @@ const updateEvent = async (req, res) => {
     if (!event) {
       return res.status(404).json({ message: 'Event not found' });
     }
-    const isOwner = event.createdBy.equals(req.user._id); // I proposed this event
+    const isOwner = event.createdBy.toString() === req.user._id.toString(); // I proposed this event (toString to compare 2 ids, like in S4)
     const isAdmin = req.user.role !== 'MEMBER'; // ADMIN or SUPER_ADMIN
     if (!isOwner && !isAdmin) { // ownership: a member edits only his own events
       return res.status(403).json({ message: 'You can only edit your own events' });
@@ -88,11 +88,11 @@ const updateEvent = async (req, res) => {
     if (capacity !== undefined && capacity < event.participants.length) { // can't remove people who already joined
       return res.status(400).json({ message: 'Capacity can not be less than the ' + event.participants.length + ' participants' });
     }
-    if (title !== undefined) { event.title = title; } // change only what was sent
-    if (description !== undefined) { event.description = description; }
-    if (date !== undefined) { event.date = date; }
-    if (location !== undefined) { event.location = location; }
-    if (capacity !== undefined) { event.capacity = capacity; }
+    event.title = title || event.title; // the new value, or keep the old one (like updateArticle in S4)
+    event.description = description || event.description;
+    event.date = date || event.date;
+    event.location = location || event.location;
+    event.capacity = capacity || event.capacity;
     if (!isAdmin) { // a member changed his event, so an admin must check it again
       event.status = 'pending';
     }
@@ -115,7 +115,7 @@ const deleteEvent = async (req, res) => {
     if (!event) {
       return res.status(404).json({ message: 'Event not found' });
     }
-    const isOwner = event.createdBy.equals(req.user._id);
+    const isOwner = event.createdBy.toString() === req.user._id.toString(); // same check as edit
     const isAdmin = req.user.role !== 'MEMBER';
     if (!isOwner && !isAdmin) { // same ownership rule as edit
       return res.status(403).json({ message: 'You can only delete your own events' });

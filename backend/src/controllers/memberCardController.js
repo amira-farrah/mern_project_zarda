@@ -22,12 +22,8 @@ const updateMyCard = async (req, res) => {
       return res.status(404).json({ message: 'Card not found' });
     }
     const { phone, bio } = req.body; // cardNumber, member and joinDate never change
-    if (phone !== undefined) {
-      card.phone = phone;
-    }
-    if (bio !== undefined) {
-      card.bio = bio;
-    }
+    card.phone = phone || card.phone; // the new value, or keep the old one (like updateArticle in S4)
+    card.bio = bio || card.bio;
     await card.save(); // the 8 digits regex and the 200 letters are checked here
     res.status(200).json(card);
   } catch (err) {

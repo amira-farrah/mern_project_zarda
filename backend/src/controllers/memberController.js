@@ -45,8 +45,8 @@ const changeRole = async (req, res) => {
     if (!member) {
       return res.status(404).json({ message: "Member not found" });
     }
-    if (member._id.equals(req.user._id)) {
-      // equals() because _id is an ObjectId, not a string
+    if (member._id.toString() === req.user._id.toString()) {
+      // toString to compare 2 ids, like in S4
       return res
         .status(403)
         .json({ message: "You cannot change your own role" }); // nobody changes his own role
@@ -109,7 +109,8 @@ const transferSuperAdmin = async (req, res) => {
     if (!newSuper) {
       return res.status(404).json({ message: "Member not found" });
     }
-    if (newSuper._id.equals(me._id)) {
+    if (newSuper._id.toString() === me._id.toString()) {
+      // same id = it is me
       return res
         .status(400)
         .json({ message: "You are already the super admin" });
@@ -168,7 +169,8 @@ const suspendMember = async (req, res) => {
     if (!member) {
       return res.status(404).json({ message: "Member not found" });
     }
-    if (member._id.equals(req.user._id)) {
+    if (member._id.toString() === req.user._id.toString()) {
+      // same id = it is me
       return res.status(403).json({ message: "You cannot suspend yourself" });
     }
     if (!isHigher(req.user.role, member.role)) {

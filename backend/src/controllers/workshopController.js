@@ -4,7 +4,7 @@ const Workshop = require('../models/workshopModel'); // the workshops collection
 const Event = require('../models/eventModel'); // to check the event of a workshop
 // small helper: true if this user can manage the workshops of this event
 const canManage = (event, user) => {
-  return event.createdBy.equals(user._id) || user.role !== 'MEMBER'; // the owner of the event or an admin
+  return event.createdBy.toString() === user._id.toString() || user.role !== 'MEMBER'; // the owner of the event or an admin (toString like in S4)
 };
 // GET /api/workshops/event/:eventId (public): the workshops of one approved event
 const getWorkshopsByEvent = async (req, res) => {
@@ -65,15 +65,9 @@ const updateWorkshop = async (req, res) => {
     if (date !== undefined && new Date(date) <= new Date()) {
       return res.status(400).json({ message: 'Workshop date must be in the future' });
     }
-    if (title !== undefined) { // change only what was sent
-      workshop.title = title;
-    }
-    if (date !== undefined) {
-      workshop.date = date;
-    }
-    if (capacity !== undefined) {
-      workshop.capacity = capacity;
-    }
+    workshop.title = title || workshop.title; // the new value, or keep the old one (like updateArticle in S4)
+    workshop.date = date || workshop.date;
+    workshop.capacity = capacity || workshop.capacity;
     await workshop.save(); // save() checks the rules of the model again
     res.status(200).json(workshop);
   } catch (err) {

@@ -1,7 +1,6 @@
-// import mongoose
-const mongoose = require('mongoose');
-
-// the event schema (the business entity of the club)
+// eventModel.js: the shape of an event in the database
+// why: the event is the main business entity of the club, members propose it and join it (N:N)
+const mongoose = require('mongoose'); // import mongoose
 const eventSchema = new mongoose.Schema(
   {
     title: {
@@ -23,8 +22,7 @@ const eventSchema = new mongoose.Schema(
       required: [true, 'Capacity is required'],
       min: [1, 'Capacity must be at least 1'] // at least 1 place
     },
-    // a member proposes (pending), then an admin approves or rejects
-    status: {
+    status: { // a member proposes (pending), then an admin approves or rejects
       type: String,
       enum: {
         values: ['pending', 'approved', 'rejected'], // the 3 possible states
@@ -37,13 +35,8 @@ const eventSchema = new mongoose.Schema(
       ref: 'Member',
       required: [true, 'Creator is required']
     },
-    // N:N = an array of member ids (one member can join many events)
-    participants: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Member' }],
-    // members waiting when the event is full
-    waitingList: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Member' }]
+    participants: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Member' }] // N:N = an array of member ids, like tags in S3
   },
-  { timestamps: true }
+  { timestamps: true } // createdAt and updatedAt
 );
-
-// create the model 'Event' (collection events) and export it
-module.exports = mongoose.model('Event', eventSchema);
+module.exports = mongoose.model('Event', eventSchema); // create the model 'Event' (collection events) and export it

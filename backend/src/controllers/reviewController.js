@@ -63,16 +63,12 @@ const updateReview = async (req, res) => {
     if (!review) {
       return res.status(404).json({ message: 'Review not found' });
     }
-    if (!review.member.equals(req.user._id)) { // only the writer, an admin can't change my words
+    if (review.member.toString() !== req.user._id.toString()) { // only the writer, an admin can't change my words (toString like in S4)
       return res.status(403).json({ message: 'You can only edit your own review' });
     }
     const { rating, comment } = req.body; // the event and the member never change
-    if (rating !== undefined) {
-      review.rating = rating;
-    }
-    if (comment !== undefined) {
-      review.comment = comment;
-    }
+    review.rating = rating || review.rating; // the new value, or keep the old one (like updateArticle in S4)
+    review.comment = comment || review.comment;
     await review.save(); // min 1 and max 5 are checked again
     res.status(200).json(review);
   } catch (err) {
@@ -92,7 +88,7 @@ const deleteReview = async (req, res) => {
     if (!review) {
       return res.status(404).json({ message: 'Review not found' });
     }
-    const isOwner = review.member.equals(req.user._id); // I wrote this review
+    const isOwner = review.member.toString() === req.user._id.toString(); // I wrote this review
     const isAdmin = req.user.role !== 'MEMBER'; // ADMIN or SUPER_ADMIN
     if (!isOwner && !isAdmin) {
       return res.status(403).json({ message: 'You can only delete your own review' });

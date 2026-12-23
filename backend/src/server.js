@@ -6,6 +6,7 @@ const mongoose = require('mongoose'); // to know if the database is connected (h
 const connectDB = require('./config/db'); // my function to connect to atlas
 const authRoutes = require('./routes/authRoutes'); // my auth routes (register, login, me)
 const memberRoutes = require('./routes/memberRoutes'); // my member routes (list, roles, transfer)
+const eventRoutes = require('./routes/eventRoutes'); // my event routes (list, propose, approve, join)
 dotenv.config(); // read the .env file first
 const app = express(); // create the app
 const PORT = process.env.PORT || 5000; // the port from .env, or 5000
@@ -34,6 +35,7 @@ app.get('/api/health', (req, res) => { // to check if the api and the database a
 });
 app.use('/api/auth', authRoutes); // every route of authRoutes starts with /api/auth
 app.use('/api/members', memberRoutes); // every route of memberRoutes starts with /api/members
+app.use('/api/events', eventRoutes); // every route of eventRoutes starts with /api/events
 (async () => { // connect to the database first, then start the server
   try {
     await connectDB(process.env.MONGODB_URI);

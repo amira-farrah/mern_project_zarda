@@ -20,7 +20,10 @@ export default function Navbar() {
               Logout ({user.name})
             </button>
           ) : (
-            <NavLink to="/login" className={linkClass}>Login</NavLink>
+            <>{/* a fragment: 2 links side by side without an extra div */}
+              <NavLink to="/login" className={linkClass}>Login</NavLink>
+              <NavLink to="/register" className={linkClass}>Register</NavLink>
+            </>
           )}
         </nav>
       </div>

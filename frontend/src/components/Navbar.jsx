@@ -15,10 +15,14 @@ export default function Navbar() {
         <h1 style={{ fontSize: '1.4rem' }}>Zarda</h1>
         <nav style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
           <NavLink to="/" end className={linkClass}>Home</NavLink>
+          <NavLink to="/events" className={linkClass}>Events</NavLink>
           {user ? (
-            <button className="btn" onClick={() => { dispatch(logout()); navigate('/login'); }}>
-              Logout ({user.name})
-            </button>
+            <>{/* links only for a logged member */}
+              <NavLink to="/my-events" className={linkClass}>My events</NavLink>
+              <button className="btn" onClick={() => { dispatch(logout()); navigate('/login'); }}>
+                Logout ({user.name})
+              </button>
+            </>
           ) : (
             <>{/* a fragment: 2 links side by side without an extra div */}
               <NavLink to="/login" className={linkClass}>Login</NavLink>

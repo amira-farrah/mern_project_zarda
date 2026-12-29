@@ -42,9 +42,11 @@ const registerMember = async (req, res) => {
       email,
       password: hashedPassword
     });
-    // count the cards to make the next number, like ZRD-2026-0007
-    const count = await MemberCard.countDocuments();
-    const cardNumber = 'ZRD-' + new Date().getFullYear() + '-' + String(count + 1).padStart(4, '0');
+    // the last card made, its number + 1 is the next one (not countDocuments, it gives an old number after a delete)
+    const lastCard = await MemberCard.findOne().sort({ createdAt: -1 });
+    // ZRD-2026-0004 split by '-' gives ['ZRD', '2026', '0004'], so [2] is the number, 1 if there is no card yet
+    const next = lastCard ? Number(lastCard.cardNumber.split('-')[2]) + 1 : 1;
+    const cardNumber = 'ZRD-' + new Date().getFullYear() + '-' + String(next).padStart(4, '0');
     // create the card of the new member (1:1)
     await MemberCard.create({ member: member._id, cardNumber });
     // 201 = created, send the token and the member (without the password)
@@ -106,5 +108,34 @@ const getMe = async (req, res) => {
   }
 };
 
-// export the 3 functions for the routes
-module.exports = { registerMember, loginMember, getMe };
+// PUT /api/auth/update-password (Protected): I change my own password
+const updatePassword = async (req, res) => {
+  try {
+    // the old one to prove it is me, the new one to save
+    const { oldPassword, newPassword } = req.body;
+    if (!oldPassword || !newPassword) {
+      return res.status(400).json({ message: 'Old password and new password are required' });
+    }
+    // same rule as register, checked before hashing
+    if (newPassword.length < 6) {
+      return res.status(400).json({ message: 'Password must be at least 6 characters long' });
+    }
+    // load me again with the password, because protect removed it from req.user
+    const member = await Member.findById(req.user._id);
+    // the old password must match the hash saved in the database
+    const isMatch = await bcrypt.compare(oldPassword, member.password);
+    if (!isMatch) {
+      return res.status(401).json({ message: 'Old password is incorrect' });
+    }
+    // a new salt and a new hash, like in register
+    const salt = await bcrypt.genSalt(10);
+    member.password = await bcrypt.hash(newPassword, salt);
+    await member.save();
+    res.status(200).json({ message: 'Password updated successfully' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+// export the 4 functions for the routes
+module.exports = { registerMember, loginMember, getMe, updatePassword };

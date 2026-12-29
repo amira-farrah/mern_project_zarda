@@ -22,8 +22,9 @@ const seed = async () => { // async because we wait for the database
         password: hashedPassword, // never saved in clear
         role: 'SUPER_ADMIN' // the only place where this role is given
       });
-      const count = await MemberCard.countDocuments(); // how many cards exist, to make the next number
-      const cardNumber = 'ZRD-' + new Date().getFullYear() + '-' + String(count + 1).padStart(4, '0'); // ex: ZRD-2026-0003
+      const lastCard = await MemberCard.findOne().sort({ createdAt: -1 }); // the last card made, like in register
+      const next = lastCard ? Number(lastCard.cardNumber.split('-')[2]) + 1 : 1; // its number + 1, or 1 if no card yet
+      const cardNumber = 'ZRD-' + new Date().getFullYear() + '-' + String(next).padStart(4, '0'); // ex: ZRD-2026-0003
       await MemberCard.create({ member: superAdmin._id, cardNumber }); // his card, linked with his _id (1:1)
       console.log('Super admin created: ' + superAdmin.email); // message in the terminal
     }

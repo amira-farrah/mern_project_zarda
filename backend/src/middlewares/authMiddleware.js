@@ -20,7 +20,10 @@ const protect = async (req, res, next) => { // a middleware has req, res and nex
       }
       return next(); // all ok, go to the next function
     } catch (err) { // wrong signature or token expired
-      return res.status(401).json({ message: 'Not authorized, invalid or expired token' });
+      if (err.name === 'TokenExpiredError') { // jwt.verify gives this name when the 1 day is over
+        return res.status(401).json({ message: 'Session expired, please log in again' });
+      }
+      return res.status(401).json({ message: 'Not authorized, invalid token' }); // any other problem with the token
     }
   }
   return res.status(401).json({ message: 'Not authorized, no token provided' }); // no Bearer token in the header

@@ -54,12 +54,12 @@ const getEventById = async (req, res) => {
 // POST /api/events (logged in and not suspended): propose a new event
 const createEvent = async (req, res) => {
   try {
-    const { title, description, date, location, capacity } = req.body; // only these fields, never status or participants
+    const { title, description, date, location, capacity, image } = req.body; // only these fields, never status or participants
     if (new Date(date) <= new Date()) { // an event in the past makes no sense
       return res.status(400).json({ message: 'Event date must be in the future' });
     }
     const event = await Event.create({
-      title, description, date, location, capacity,
+      title, description, date, location, capacity, image,
       createdBy: req.user._id, // the one who proposes it (from protect)
       status: req.user.role === 'MEMBER' ? 'pending' : 'approved' // a member waits for an admin, an admin's event is approved directly
     });
@@ -83,7 +83,7 @@ const updateEvent = async (req, res) => {
     if (!isOwner && !isAdmin) { // ownership: a member edits only his own events
       return res.status(403).json({ message: 'You can only edit your own events' });
     }
-    const { title, description, date, location, capacity } = req.body; // the fields I can change
+    const { title, description, date, location, capacity, image } = req.body; // the fields I can change
     if (date !== undefined && new Date(date) <= new Date()) {
       return res.status(400).json({ message: 'Event date must be in the future' });
     }
@@ -95,6 +95,7 @@ const updateEvent = async (req, res) => {
     event.date = date || event.date;
     event.location = location || event.location;
     event.capacity = capacity || event.capacity;
+    event.image = image || event.image; // the new picture, or keep the old one
     if (!isAdmin) { // a member changed his event, so an admin must check it again
       event.status = 'pending';
     }

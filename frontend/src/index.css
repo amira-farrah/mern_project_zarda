@@ -1,15 +1,53 @@
 /* index.css: the styles of the whole app, one file like in the starter of S7 */
-/* why: the colors of tunisia (the red and white of the flag, the blue of the doors of sidi bou said) and simple classes for all the pages */
-:root { --red: #e70013; --red-dark: #b3000f; --blue: #1f6fb2; --blue-light: #e8f1fa; --wall: #fbfaf7; --text: #2f2a2a; } /* my colors in one place */
+/* why: a light student space like polysys (menu on the left, big rounded cards) with the colors of tunisia */
+:root { --red: #e70013; --red-dark: #b3000f; --blue: #1f6fb2; --blue-light: #e8f1fa; --wall: #f6f7fb; --text: #2f2a2a; --muted: #7a7f8c; --line: #eceef3; } /* my colors in one place */
 * { box-sizing: border-box; margin: 0; padding: 0; } /* same sizes in every browser */
-body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--wall); color: var(--text); min-height: 100vh; } /* white like the walls of the medina */
-h2 { color: var(--red); margin-bottom: 8px; } /* red titles */
-.container { max-width: 1000px; margin: 0 auto; padding: 0 16px; } /* centered content */
-.nav-link { color: white; text-decoration: none; padding: 6px 14px; border-radius: 20px; } /* round menu link */
-.nav-link.active { background: white; color: var(--red); } /* the page I am on (NavLink gives active) */
-.card { background: white; border-radius: 18px; padding: 18px; margin-bottom: 16px; box-shadow: 0 4px 14px rgba(31, 111, 178, 0.12); border: 1px solid #d6e6f5; } /* a soft white box */
+body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--wall); color: var(--text); } /* a very light grey like the walls of the medina */
+a { color: var(--blue); } /* blue links */
+h2 { color: var(--red); margin-bottom: 12px; } /* red titles */
+.layout { display: flex; min-height: 100vh; } /* the menu on the left, the page on the right */
+.sidebar { width: 250px; background: white; padding: 22px 16px; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; border-right: 1px solid var(--line); } /* the menu stays when I scroll */
+.logo { font-size: 1.9rem; font-weight: 800; color: var(--blue); text-align: center; } /* Zar in blue */
+.logo span { color: var(--red); } /* da in red */
+.tile-line { height: 6px; margin: 12px 0 8px; border-radius: 6px; background: repeating-linear-gradient(45deg, #e70013 0 8px, #ffffff 8px 16px, #1f6fb2 16px 24px, #ffffff 24px 32px); } /* the strip of the old tiles of the medina */
+.side-title { font-size: 0.8rem; color: var(--muted); letter-spacing: 1px; margin: 18px 10px 8px; } /* MAIN, ADMIN */
+.side-menu { flex: 1; overflow-y: auto; } /* the links take the free space */
+.side-link { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 12px; color: var(--text); text-decoration: none; margin-bottom: 4px; } /* one link of the menu */
+.side-link::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #c9ced8; } /* a small grey dot before each link */
+.side-link:hover { background: var(--blue-light); } /* light blue under the mouse */
+.side-link.active { background: var(--blue-light); color: var(--blue); font-weight: bold; } /* the page I am on (NavLink gives active) */
+.side-link.active::before { background: var(--red); } /* the dot becomes red */
+.profile-box { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 16px; padding: 10px; } /* my profile at the bottom */
+.profile-box strong, .profile-box small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* a long email ends with ... */
+.profile-box small { color: var(--muted); } /* the email in grey */
+.logout { background: none; border: none; color: var(--red); cursor: pointer; font-weight: bold; } /* a small red text button */
+.content { flex: 1; min-width: 0; padding: 32px 40px; max-width: 1150px; } /* the page next to the menu */
+.welcome { color: var(--text); font-size: 1.9rem; margin-bottom: 22px; } /* Ahla w sahla ... */
+.hero { display: flex; flex-direction: column; justify-content: space-between; min-height: 260px; padding: 26px; border-radius: 28px; color: white; text-decoration: none; background: linear-gradient(135deg, #1f6fb2, #e70013); background-size: cover; background-position: center; margin-bottom: 22px; } /* the big card of the next event */
+.hero h1 { font-size: 2rem; text-transform: uppercase; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); } /* the title in big white letters */
+.hero-tag { font-size: 0.85rem; letter-spacing: 1px; } /* NEXT EVENT */
+.pill { display: inline-block; align-self: flex-start; background: #e8f4fd; color: var(--text); padding: 6px 14px; border-radius: 20px; font-size: 0.9rem; } /* the date in a small round box */
+.section-title { margin: 28px 0 14px; font-size: 1.3rem; } /* Events to come, Our members */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; } /* as many cards as the screen can take */
+.event-card { display: block; background: white; border-radius: 20px; overflow: hidden; text-decoration: none; color: var(--text); box-shadow: 0 4px 14px rgba(31, 111, 178, 0.1); transition: transform 0.2s; } /* the card of one event */
+.event-card:hover { transform: translateY(-3px); } /* goes up a little under the mouse */
+.event-banner { height: 130px; padding: 12px; display: flex; align-items: flex-end; background: linear-gradient(135deg, #1f6fb2, #e70013); background-size: cover; background-position: center; } /* the picture, or blue and red when there is no picture */
+.event-body { padding: 14px 16px; } /* the text under the picture */
+.muted { color: var(--muted); font-size: 0.92rem; } /* small grey text */
+.progress { height: 6px; background: var(--line); border-radius: 6px; margin: 10px 0 6px; overflow: hidden; } /* the bar of the places */
+.progress div { height: 100%; background: var(--blue); } /* the part already taken */
+.avatars { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; } /* the small circles of the members */
+.member-card { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; } /* one member on the members page */
+.status { margin-top: 30px; color: var(--muted); font-size: 0.85rem; } /* API online, at the bottom of home */
+.footer { margin-top: 40px; color: var(--muted); font-size: 0.85rem; text-align: center; } /* the small text at the end of each page */
+.card { background: white; border-radius: 20px; padding: 20px; margin-bottom: 16px; box-shadow: 0 4px 14px rgba(31, 111, 178, 0.08); border: 1px solid var(--line); } /* a soft white box */
 .btn { background: var(--blue); color: white; border: none; padding: 9px 18px; border-radius: 20px; cursor: pointer; font-weight: bold; } /* a round blue button */
 .btn:hover { background: #17578c; } /* darker when the mouse is on it */
+.btn:disabled { background: #9db8d3; cursor: default; } /* a button that can not be clicked */
 .error { color: var(--red-dark); background: #fde8ea; padding: 8px 12px; border-radius: 10px; margin: 10px 0; } /* soft red message */
-input, textarea, select { width: 100%; padding: 9px 12px; margin: 6px 0 14px; border: 1px solid #c9dcef; border-radius: 12px; outline-color: var(--blue); } /* round form fields */
-.tile-line { height: 8px; background: repeating-linear-gradient(45deg, #e70013 0 8px, #ffffff 8px 16px, #1f6fb2 16px 24px, #ffffff 24px 32px); } /* a thin strip like the tiles of the old houses in the medina */
+input, textarea, select { width: 100%; padding: 10px 12px; margin: 6px 0 14px; border: 1px solid #dfe3ea; border-radius: 12px; outline-color: var(--blue); font-family: inherit; } /* round form fields */
+@media (max-width: 800px) { /* on a phone the menu goes on top */
+  .layout { flex-direction: column; }
+  .sidebar { width: 100%; height: auto; position: static; }
+  .content { padding: 20px; }
+}

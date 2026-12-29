@@ -16,7 +16,8 @@ const eventSchema = new mongoose.Schema(
       type: Date, // day and hour of the event
       required: [true, 'Date is required']
     },
-    location: { type: String, trim: true }, // where (optional)
+    location: { type: String, trim: true }, // where, it can stay empty
+    image: { type: String, trim: true }, // link of a picture for the card of the event
     capacity: {
       type: Number, // max number of participants
       required: [true, 'Capacity is required'],

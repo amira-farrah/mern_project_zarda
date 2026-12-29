@@ -294,6 +294,18 @@ const deleteMember = async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 };
+// GET /api/members/club (logged in): all the cards of the club for every member, without the email and the phone
+const getClubMembers = async (req, res) => {
+  try {
+    const cards = await MemberCard.find()
+      .select('-phone') // the phone stays private, like .select('-password') in getMembers
+      .populate('member', 'name role') // only the name and the role of each member, no email
+      .sort({ joinDate: 1 }); // the first members first
+    res.status(200).json(cards);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
 module.exports = {
   getMembers,
   getMemberById,
@@ -302,4 +314,5 @@ module.exports = {
   suspendMember,
   unsuspendMember,
   deleteMember,
-}; // the 7 functions for the routes
+  getClubMembers,
+}; // the 8 functions for the routes

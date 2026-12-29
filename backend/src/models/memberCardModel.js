@@ -23,7 +23,8 @@ const memberCardSchema = new mongoose.Schema(
     bio: {
       type: String,
       maxlength: [200, 'Bio cannot exceed 200 characters'] // max 200 letters
-    }
+    },
+    photo: { type: String, trim: true } // link of his photo, empty if he has none
   },
   { timestamps: true } // createdAt and updatedAt
 );

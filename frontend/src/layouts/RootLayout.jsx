@@ -1,18 +1,17 @@
-// RootLayout.jsx: the frame of every page (Navbar on top, Footer at the bottom)
-// why: written once here instead of copying the Navbar in every page (S7)
+// RootLayout.jsx: the frame of every page (the Sidebar on the left, the page and the Footer on the right)
+// why: written once here instead of copying the menu in every page (S7)
 import React from 'react'; // React for JSX
 import { Outlet } from 'react-router-dom'; // the place where the router puts the page
-import Navbar from '../components/Navbar';
+import Sidebar from '../components/Sidebar';
 import Footer from '../components/Footer';
 export default function RootLayout() {
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <Navbar />
-      <div className="tile-line"></div>
-      <main className="container" style={{ flex: 1, padding: '28px 16px', width: '100%' }}>
+    <div className="layout">
+      <Sidebar />
+      <main className="content">
         <Outlet />
+        <Footer />
       </main>
-      <Footer />
     </div>
   );
 }

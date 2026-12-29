@@ -9,6 +9,7 @@ export default function EventCreate() {
   const [date, setDate] = useState('');
   const [location, setLocation] = useState('');
   const [capacity, setCapacity] = useState(20); // 20 places by default
+  const [image, setImage] = useState(''); // link of the picture of the event
   const [erreur, setErreur] = useState(''); // message from my api (date in the past...)
   const navigate = useNavigate(); // to go to my events after
   const handleSubmit = async (e) => {
@@ -19,7 +20,7 @@ export default function EventCreate() {
     }
     try {
       setErreur('');
-      await api.post('/events', { title, description, date, location, capacity: Number(capacity) }); // the input gives text, the model wants a number
+      await api.post('/events', { title, description, date, location, capacity: Number(capacity), image }); // the input gives text, the model wants a number
       navigate('/my-events'); // there I see if it is pending or approved
     } catch (err) {
       setErreur(err.response?.data?.message || 'Cannot create the event');
@@ -41,6 +42,8 @@ export default function EventCreate() {
         <input type="text" value={location} onChange={(e) => setLocation(e.target.value)} />
         <label>Number of places</label>
         <input type="number" min="1" value={capacity} onChange={(e) => setCapacity(e.target.value)} required />
+        <label>Picture link</label>
+        <input type="text" placeholder="https://..." value={image} onChange={(e) => setImage(e.target.value)} />
         <button type="submit" className="btn">Send my event</button>
       </form>
     </div>

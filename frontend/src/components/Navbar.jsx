@@ -19,6 +19,7 @@ export default function Navbar() {
           {user ? (
             <>{/* links only for a logged member */}
               <NavLink to="/my-events" className={linkClass}>My events</NavLink>
+              <NavLink to="/my-card" className={linkClass}>My card</NavLink>
               <button className="btn" onClick={() => { dispatch(logout()); navigate('/login'); }}>
                 Logout ({user.name})
               </button>

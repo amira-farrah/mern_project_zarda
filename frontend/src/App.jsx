@@ -11,6 +11,7 @@ import EventList from './pages/EventList';
 import EventDetail from './pages/EventDetail';
 import EventCreate from './pages/EventCreate';
 import MyEvents from './pages/MyEvents';
+import MyCard from './pages/MyCard';
 import NotFound from './pages/NotFound';
 export default function App() {
   return (
@@ -23,6 +24,7 @@ export default function App() {
         <Route path="events/:id" element={<EventDetail />} />
         <Route path="new-event" element={<ProtectedRoute><EventCreate /></ProtectedRoute>} />
         <Route path="my-events" element={<ProtectedRoute><MyEvents /></ProtectedRoute>} />
+        <Route path="my-card" element={<ProtectedRoute><MyCard /></ProtectedRoute>} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

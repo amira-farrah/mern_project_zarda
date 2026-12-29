@@ -1,9 +1,11 @@
-// EventDetail.jsx: the page of one event, with its participants and the join or leave button
+// EventDetail.jsx: the page of one event, with its participants, the join or leave button, the workshops and the reviews
 // why: useParams reads the id in the url (S7), and the button is shown only to a logged member (S8 challenge 1)
 import React, { useState, useEffect } from 'react'; // state and effect hooks
 import { useParams, Link } from 'react-router-dom'; // the id of the url, and links
 import { useSelector } from 'react-redux'; // to know who is logged in
 import api from '../services/api'; // my axios with the api url
+import WorkshopList from '../components/WorkshopList'; // the workshops of this event
+import ReviewSection from '../components/ReviewSection'; // the reviews of this event
 export default function EventDetail() {
   const { id } = useParams(); // /events/6b2b... gives the id of the event
   const user = useSelector((state) => state.auth.user); // null if nobody is logged in
@@ -44,6 +46,7 @@ export default function EventDetail() {
   }
   const joined = user && event.participants.some((p) => p._id === user._id); // am I already in the list?
   const full = event.participants.length >= event.capacity; // no place left
+  const canManage = user && (event.createdBy?._id === user._id || user.role !== 'MEMBER'); // the owner of the event or an admin
   return (
     <div className="card">
       <h2>{event.title}</h2>
@@ -67,6 +70,8 @@ export default function EventDetail() {
           {full ? 'Event is full' : 'Join the event'}
         </button>
       )}
+      <WorkshopList eventId={id} canManage={canManage} />
+      <ReviewSection eventId={id} joined={joined} eventDate={event.date} />
       <p><Link to="/events">Back to the events</Link></p>
     </div>
   );

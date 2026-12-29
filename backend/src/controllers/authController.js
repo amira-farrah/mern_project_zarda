@@ -120,6 +120,10 @@ const updatePassword = async (req, res) => {
     if (newPassword.length < 6) {
       return res.status(400).json({ message: 'Password must be at least 6 characters long' });
     }
+
+    if (newPassword === oldPassword) { // the same password is not a change
+      return res.status(400).json({ message: 'New password must be different from the old one' });
+    }
     // load me again with the password, because protect removed it from req.user
     const member = await Member.findById(req.user._id);
     // the old password must match the hash saved in the database

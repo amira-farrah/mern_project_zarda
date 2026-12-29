@@ -16,7 +16,8 @@ api.interceptors.request.use((config) => { // runs before every request
 api.interceptors.response.use( // runs after every answer (S8 challenge 2)
   (response) => response, // a good answer goes on normally
   (error) => {
-    if (error.response?.status === 401 && store.getState().auth.token) { // I was logged in but the token is expired or wrong
+    const wrongOldPassword = error.config?.url === '/auth/update-password'; // here 401 means a wrong old password, not an expired session
+    if (error.response?.status === 401 && store.getState().auth.token && !wrongOldPassword) { // I was logged in but the token is expired or wrong
       store.dispatch(logout()); // clear the session
       window.location.href = '/login'; // back to the login page
     }

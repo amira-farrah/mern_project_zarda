@@ -1,0 +1,15 @@
+/* index.css: the styles of the whole app, one file like in the starter of S7 */
+/* why: the colors of tunisia (the red and white of the flag, the blue of the doors of sidi bou said) and simple classes for all the pages */
+:root { --red: #e70013; --red-dark: #b3000f; --blue: #1f6fb2; --blue-light: #e8f1fa; --wall: #fbfaf7; --text: #2f2a2a; } /* my colors in one place */
+* { box-sizing: border-box; margin: 0; padding: 0; } /* same sizes in every browser */
+body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--wall); color: var(--text); min-height: 100vh; } /* white like the walls of the medina */
+h2 { color: var(--red); margin-bottom: 8px; } /* red titles */
+.container { max-width: 1000px; margin: 0 auto; padding: 0 16px; } /* centered content */
+.nav-link { color: white; text-decoration: none; padding: 6px 14px; border-radius: 20px; } /* round menu link */
+.nav-link.active { background: white; color: var(--red); } /* the page I am on (NavLink gives active) */
+.card { background: white; border-radius: 18px; padding: 18px; margin-bottom: 16px; box-shadow: 0 4px 14px rgba(31, 111, 178, 0.12); border: 1px solid #d6e6f5; } /* a soft white box */
+.btn { background: var(--blue); color: white; border: none; padding: 9px 18px; border-radius: 20px; cursor: pointer; font-weight: bold; } /* a round blue button */
+.btn:hover { background: #17578c; } /* darker when the mouse is on it */
+.error { color: var(--red-dark); background: #fde8ea; padding: 8px 12px; border-radius: 10px; margin: 10px 0; } /* soft red message */
+input, textarea, select { width: 100%; padding: 9px 12px; margin: 6px 0 14px; border: 1px solid #c9dcef; border-radius: 12px; outline-color: var(--blue); } /* round form fields */
+.tile-line { height: 8px; background: repeating-linear-gradient(45deg, #e70013 0 8px, #ffffff 8px 16px, #1f6fb2 16px 24px, #ffffff 24px 32px); } /* a thin strip like the tiles of the old houses in the medina */

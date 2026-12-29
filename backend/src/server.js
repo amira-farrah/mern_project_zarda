@@ -12,6 +12,7 @@ const reviewRoutes = require('./routes/reviewRoutes'); // the routes of the revi
 const memberCardRoutes = require('./routes/memberCardRoutes'); // the routes of the member cards
 dotenv.config(); // read the .env file first
 const app = express(); // create the app
+app.set('trust proxy', 1); // render is behind a proxy, so the limit of the login must read the real ip of the user
 const PORT = process.env.PORT || 5000; // the port from .env, or 5000
 const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:5173') // the front-end addresses allowed to call my api
   .split(',') // a list separated by commas
@@ -19,7 +20,9 @@ const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:5173') // 
 app.use(
   cors({
     origin: (origin, cb) => {
-      if (!origin || allowedOrigins.includes(origin)) return cb(null, true); // thunder client has no origin so we let it pass
+      if (!origin || allowedOrigins.includes(origin)) {
+        return cb(null, true); // thunder client has no origin so we let it pass
+      }
       cb(new Error('Origin blocked by CORS_ORIGINS')); // any other site is blocked
     }
   })
